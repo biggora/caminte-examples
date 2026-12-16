@@ -1,5 +1,9 @@
 # Verification — 2026-12-16
 
+Historical first implementation. The memory-session fallback below was replaced
+after the fixed packages were published. See the [2026-12-17 verification](verification-2026-12-17.md)
+for the current SQLite session behavior and dependency versions.
+
 ## Environment and dependency mode
 
 Windows x64, Node 24.21.0, npm 11.19.0. The notebook uses the committed npm

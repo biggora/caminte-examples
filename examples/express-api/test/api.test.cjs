@@ -4,7 +4,9 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { fork } = require('node:child_process');
+const { promisify } = require('node:util');
 const { test } = require('node:test');
+const CaminteStore = require('connect-caminte')(require('express-session'));
 const { createApplication } = require('../src/app.cjs');
 const { openDatabase } = require('../src/database.cjs');
 
@@ -13,7 +15,11 @@ const sessionSecret = 'test-secret-with-more-than-thirty-two-characters';
 async function fixture(t) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'caminte-example-api-'));
   const databaseFile = path.join(directory, 'projects.sqlite');
-  const application = await createApplication({ databaseFile, sessionSecret });
+  const application = await createApplication({
+    databaseFile,
+    sessionDatabaseFile: path.join(directory, 'preferences', 'sessions.sqlite'),
+    sessionSecret,
+  });
   const server = application.app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(async () => {
@@ -154,11 +160,46 @@ test('API returns useful errors and rejects cross-origin writes', async (t) => {
     403,
   );
   const health = await request('/api/health');
-  assert.deepEqual(health.data, { status: 'ok', database: 'sqlite3', sessions: 'memory' });
+  assert.deepEqual(health.data, { status: 'ok', database: 'sqlite3', sessions: 'sqlite3' });
+});
+
+test('SQLite sessions support immediate operations and concurrent/repeated shutdown', async (t) => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'caminte-example-store-'));
+  const database = path.join(directory, 'sessions.sqlite');
+  const store = new CaminteStore({ driver: 'sqlite3', db: { database }, clear_interval: 0 });
+  const errors = [];
+  store.on('error', (error) => errors.push(error));
+  t.after(async () => {
+    await promisify(store.close).call(store);
+    await fs.rm(directory, { recursive: true, force: true });
+  });
+
+  const sid = 'abcdefghijklmnop';
+  assert.equal(await promisify(store.get).call(store, sid), null);
+  await promisify(store.set).call(store, sid, {
+    selectedProjectId: 42,
+    cookie: { maxAge: 60000, expires: new Date(Date.now() + 60000) },
+  });
+  assert.equal((await promisify(store.get).call(store, sid)).selectedProjectId, 42);
+  await Promise.all([promisify(store.shutdown).call(store), promisify(store.close).call(store)]);
+  await promisify(store.close).call(store);
+  await fs.rename(database, path.join(directory, 'closed.sqlite'));
+
+  const immediate = new CaminteStore({
+    driver: 'sqlite3',
+    db: { database: path.join(directory, 'immediate.sqlite') },
+    clear_interval: 0,
+  });
+  immediate.on('error', (error) => errors.push(error));
+  await Promise.all([
+    promisify(immediate.shutdown).call(immediate),
+    promisify(immediate.close).call(immediate),
+  ]);
+  assert.deepEqual(errors, []);
 });
 
 test(
-  'SQLite data survives separate processes; memory sessions reset; shutdown exits cleanly',
+  'SQLite data and sessions survive separate processes; logout persists; shutdown exits cleanly',
   { timeout: 30000 },
   async (t) => {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'caminte-example-process-'));
@@ -176,6 +217,7 @@ test(
           PORT: '0',
           SESSION_SECRET: sessionSecret,
           DATABASE_FILE: path.join(directory, 'data.sqlite'),
+          SESSION_DATABASE_FILE: path.join(directory, 'sessions.sqlite'),
         },
         stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
       });
@@ -220,6 +262,7 @@ test(
       body: JSON.stringify({ selectedProjectId: project.id }),
     });
     const cookie = preference.headers.get('set-cookie').split(';')[0];
+    assert.equal(preference.status, 200);
     await preference.arrayBuffer();
     await first.stop();
 
@@ -229,8 +272,22 @@ test(
     const preferences = await (
       await fetch(`${second.url}/api/session`, { headers: { Cookie: cookie } })
     ).json();
-    assert.equal(preferences.selectedProjectId, null);
+    assert.equal(preferences.selectedProjectId, project.id);
+    const logout = await fetch(`${second.url}/api/session`, {
+      method: 'DELETE',
+      headers: { Cookie: cookie },
+    });
+    assert.equal(logout.status, 204);
+    await logout.arrayBuffer();
     await second.stop();
+
+    const third = await start();
+    const afterLogout = await (
+      await fetch(`${third.url}/api/session`, { headers: { Cookie: cookie } })
+    ).json();
+    assert.equal(afterLogout.selectedProjectId, null);
+    await third.stop();
     await fs.rename(path.join(directory, 'data.sqlite'), path.join(directory, 'closed.sqlite'));
+    await fs.rename(path.join(directory, 'sessions.sqlite'), path.join(directory, 'closed-sessions.sqlite'));
   },
 );

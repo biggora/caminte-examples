@@ -1,0 +1,28 @@
+{
+  "name": "@caminte-examples/nextjs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3002",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 3002",
+    "check": "next typegen && tsc --noEmit",
+    "db:seed": "node --conditions=react-server scripts/seed.ts"
+  },
+  "dependencies": {
+    "@next/env": "16.5.2",
+    "caminte": "1.0.2",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "sqlite3": "6.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.0.2"
+  }
+}

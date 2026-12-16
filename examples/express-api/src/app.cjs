@@ -29,7 +29,15 @@ function text(value, field, max, optional = false) {
 async function createApplication(options) {
   if (!options.sessionSecret) throw new Error('SESSION_SECRET is required. Run npm run setup first.');
   const { schema, Project, Task } = await openDatabase(options.databaseFile);
-  const store = new CaminteStore({ driver: 'memory', clear_interval: 60, maxAge: 86400000 });
+  const sessionDatabaseFile =
+    options.sessionDatabaseFile || path.join(path.dirname(options.databaseFile), 'sessions.sqlite');
+  fs.mkdirSync(path.dirname(sessionDatabaseFile), { recursive: true });
+  const store = new CaminteStore({
+    driver: 'sqlite3',
+    db: { database: sessionDatabaseFile },
+    clear_interval: 60,
+    maxAge: 86400000,
+  });
   store.on('error', (error) => console.error('Session store:', error.message));
 
   const app = express();
@@ -71,7 +79,7 @@ async function createApplication(options) {
     return task;
   }
 
-  app.get('/api/health', (req, res) => res.json({ status: 'ok', database: 'sqlite3', sessions: 'memory' }));
+  app.get('/api/health', (req, res) => res.json({ status: 'ok', database: 'sqlite3', sessions: 'sqlite3' }));
 
   app.get('/api/projects', async (req, res) => {
     const projects = await Project.all({ order: 'id ASC' });

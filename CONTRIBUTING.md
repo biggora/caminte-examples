@@ -17,12 +17,18 @@ npm run check
 npm test
 npx playwright install chromium
 npm run test:ui
+npm run test:next
 ```
 
 The browser suite builds the client itself. It starts an isolated Express
 application and seeds temporary SQLite data on port 3101, rather than touching
 the developer's `.env` or database. API tests also use temporary SQLite files
 and verify server shutdown without forcing successful processes to exit.
+
+For Next.js, run `npm run next:seed` and `npm run next:dev` instead of starting
+Express/Vite. `test:next` builds the Next application and runs real Next CLI
+processes on ports 3201/3202 with temporary SQLite databases. Tests never use
+the example's local data. `npm run check` covers both frontend workspaces.
 
 Keep the example focused on how to use Caminte: prefer straightforward model,
 route and component code. Explain setup and lifecycle decisions in the example's

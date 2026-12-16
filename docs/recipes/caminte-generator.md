@@ -19,6 +19,11 @@ the generator; the application dependency installation is its own explicit step.
 
 ## Initialize the fresh SQLite database
 
+Rechecked on 2026-12-17: npm still lists `caminte-generator@2.0.0` as latest;
+`2.0.1` was not available from the registry. With published `caminte@1.0.2`,
+one of three immediate first writes on separate fresh SQLite databases still
+returned 400 with `SQLITE_ERROR`. Keep the preparation step below for this version.
+
 The checked published template starts listening before its asynchronous
 `autoupdate()` has finished. An immediate first write on a fresh SQLite file
 returned 400 with `SQLITE_ERROR` in the verification run. Initialize this

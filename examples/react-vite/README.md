@@ -12,7 +12,7 @@ http://127.0.0.1:5173.
 - Submit an empty name or title to see server validation in the form.
 - Select another project and reload: its selection comes back from the session.
   Use **Forget project selection** to destroy that session and return to the first
-  project. Restarting the API also resets memory preferences, while task data stays.
+  project. Both task data and session preferences survive API restarts.
 - Open a narrow viewport and use **Your projects** to switch projects.
 - Delete a project after confirmation: only its own tasks are deleted.
 

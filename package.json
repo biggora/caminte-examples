@@ -17,9 +17,14 @@
     "dev": "concurrently --kill-others --names api,web \"npm run dev --workspace=@caminte-examples/express-api\" \"npm run dev --workspace=@caminte-examples/react-vite\"",
     "build": "npm run build --workspace=@caminte-examples/react-vite",
     "start": "npm run start --workspace=@caminte-examples/express-api",
-    "check": "eslint . && npm run check --workspace=@caminte-examples/react-vite",
+    "check": "eslint . && npm run check --workspaces --if-present",
     "test": "npm run test --workspace=@caminte-examples/express-api",
-    "test:ui": "npm run build && playwright test"
+    "test:ui": "npm run build && playwright test",
+    "next:dev": "npm run dev --workspace=@caminte-examples/nextjs",
+    "next:seed": "npm run db:seed --workspace=@caminte-examples/nextjs",
+    "next:build": "npm run build --workspace=@caminte-examples/nextjs",
+    "next:start": "npm run start --workspace=@caminte-examples/nextjs",
+    "test:next": "npm run next:build && playwright test --config playwright.next.config.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

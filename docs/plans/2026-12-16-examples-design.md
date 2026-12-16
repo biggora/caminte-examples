@@ -16,15 +16,15 @@ The interface is an understated project notebook: warm paper, dark ink, green
 accents, clear task rows and responsive navigation. It supports CRUD, status
 filtering and pagination, including loading, empty and validation states.
 The selected project is stored by connect-caminte through express-session.
-Published connect-caminte 1.0.0 fails its first operation on a fresh SQLite
-session database. The first release therefore uses its memory adapter, and
-explicitly tests that preferences reset when the API process restarts. Project
-and task data remains persistent in SQLite. No private store workaround or
-unpublished sibling dependency is used.
+The original implementation used memory sessions because published
+connect-caminte 1.0.0 failed on a fresh SQLite session database. The 2026-12-17
+revision uses published connect-caminte 1.0.1 and caminte 1.0.2, with a separate
+SQLite session file and persistence checks across process restarts. No private
+store workaround or unpublished sibling dependency is used.
 This is a local shared workspace, without authentication or per-user data.
 
 Verification: fresh npm installation; API CRUD and invalid input; persistence
-across separate processes, with the documented session reset; clean shutdown; TypeScript
+across separate processes, including session preferences and logout; clean shutdown; TypeScript
 and lint checks; production build; browser CRUD, refresh, filtering and mobile
 layout. Tests use temporary databases. Next.js, Vue and PostgreSQL are later
 increments, and must not be presented as tested integrations in this release.

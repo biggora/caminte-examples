@@ -15,14 +15,14 @@ mkdir cli-notebook
 cd cli-notebook
 npm init -y
 npm install express@5.3.0
-npm install --save-dev caminte-cli@2.0.0
+npm install --save-dev caminte-cli@2.0.1
 node node_modules/caminte-cli/bin/caminte --init --adapter sqlite3 --force
 npm pkg set scripts.caminte=caminte
 npm run caminte -- --crud Task title completed:bool
 ```
 
-Installing Express first also creates the `dependencies` map expected by the
-published CLI initializer. We invoke the installed initializer directly with
+The 2.0.1 initializer also accepts a minimal package.json without dependency or
+script sections. We invoke the installed initializer directly with
 Node: in the checked npm 11 environment, running it under `npm exec` or `npm run`
 caused its nested `npm install` to reject inherited `--allow-scripts` settings.
 Subsequent generation does not install dependencies, so `npm run caminte` is fine.

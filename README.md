@@ -28,10 +28,10 @@ keeps an existing file unchanged. Seeding adds three projects and sixteen
 tasks only when there are no projects; it never resets an existing notebook.
 
 Projects and tasks are saved in `examples/express-api/data/projects.sqlite`.
-**Session preferences use memory:** your selected project survives page reloads
-with the same cookie, but resets when the API restarts. The published
-`connect-caminte@1.0.0` has a fresh-database SQLite session initialization issue;
-this example uses its working memory adapter rather than an unpublished fix.
+**Session preferences also use SQLite:** your selected project survives page
+reloads and API restarts with the same cookie and session secret. Sessions are
+stored in `sessions.sqlite` beside the project database by default. Published
+`connect-caminte@1.0.1` includes the SQLite initialization and shutdown fixes.
 See [session behavior and limitations](docs/sessions.md).
 
 ## Examples and recipes
@@ -40,11 +40,27 @@ See [session behavior and limitations](docs/sessions.md).
 |---|---|
 | [Express API](examples/express-api/README.md) | Caminte models, relations, validation, SQLite, filtering, pagination and connect-caminte sessions |
 | [React + Vite](examples/react-vite/README.md) | A TypeScript client using the API, cookie preferences, loading and error states, desktop and mobile layouts |
+| [Next.js](examples/nextjs/README.md) | An independent App Router notebook using Caminte in Server Components and Server Actions, with its own SQLite database |
 | [Existing Express project](docs/recipes/caminte-cli.md) | Generate models and routes with `caminte-cli`; initialize the schema and mount the routes |
 | [Generated REST application](docs/recipes/caminte-generator.md) | Create and run an Express application with `caminte-generator` and `cjs-rest` |
 
-The first release covers Express and React/Vite. **Next.js and Vue/Vite are
-planned additions**, not implemented or verified integrations in this repository.
+Express/React-Vite and Next.js are runnable examples. **Vue/Vite is a planned
+addition**, not an implemented or verified integration in this repository.
+
+## Run the Next.js example
+
+After the root `npm ci`:
+
+```bash
+npm run next:seed
+npm run next:dev
+```
+
+Open **http://127.0.0.1:3002**. This example runs its own Next.js server and uses
+`examples/nextjs/data/notebook.sqlite`. It needs neither the Express API nor
+the React/Vite client running. Seed is optional; the first request can initialize
+an empty notebook. For production, stop development and run `npm run next:build`
+followed by `npm run next:start`. See its [walkthrough](examples/nextjs/README.md).
 
 ## How it fits together
 
@@ -54,7 +70,7 @@ React + Vite  ── HTTP /api ──>  Express 5  ── Caminte ──> SQLite
                             express-session
                                   │
                             connect-caminte
-                              (memory)
+                              (SQLite)
 ```
 
 During development, Vite proxies `/api` to Express. In the production build,
@@ -88,6 +104,7 @@ It is not a public multi-user service.
 npm run check
 npm test
 npm run test:ui
+npm run test:next
 ```
 
 Install the browser once with `npx playwright install chromium` before running
@@ -98,14 +115,17 @@ Install the browser once with `npx playwright install chromium` before running
   session cookies, SQLite persistence across OS processes, and graceful shutdown.
 - `test:ui`: builds the frontend, then checks browser CRUD, validation, sessions,
   pagination and mobile navigation against a real API with temporary data.
+- `test:next`: builds Next.js, then exercises Server Actions, server-rendered
+  reads, validation, scoped task writes, persistence across restart and mobile layout.
 
 Tests do not use or delete your notebook database. The browser suite uses port
-3101 and refuses to reuse a server already running there. Screenshots and failure
+3101; the Next suite uses ports 3201 and 3202. Tests start their own servers.
+Screenshots and failure
 traces go into the ignored `test-results/` directory.
 
 All dependencies come from npm and the committed lockfile. No sibling checkout,
 `npm link`, or local core override is needed. See [CONTRIBUTING.md](CONTRIBUTING.md)
-and the [dated verification record](docs/verification.md) for scope and limitations.
+and the [dated verification record](docs/verification-2026-12-17.md) for scope and limitations.
 
 ## Troubleshooting
 

@@ -1,8 +1,12 @@
 node_modules/
 dist/
 .env
+.env*.local
 data/
 playwright-report/
 test-results/
 .playwright-cli/
 *.log
+.next/
+next-env.d.ts
+*.tsbuildinfo

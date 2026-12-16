@@ -1,41 +1,47 @@
-# Session behavior in the first example
+# Persistent SQLite sessions
 
 The API uses the public `require('connect-caminte')(session)` factory, where
 `session` is the `express-session` module. This is an Express integration; the
-React application only sends HTTP requests and receives an HTTP-only cookie.
+React application sends HTTP requests and receives an HTTP-only cookie.
 
-## Why memory is the default
+## Published versions
 
-On 2026-12-16, an ordinary npm installation resolved `connect-caminte@1.0.0`.
-With a fresh SQLite session file, constructing that store and immediately
-calling its public `get()` returned `SQLITE_ERROR: no such table: session`.
-The local upstream checkout contains a fix, but its existence does not prove
-that the npm archive contains it. The notebook therefore selects `memory`
-explicitly instead of depending on a sibling checkout, modifying installed
-packages, or reaching into a private schema.
+The notebook uses `caminte@1.0.2` and `connect-caminte@1.0.1` from npm.
+The store release fixes waiting for SQLite table/index initialization and closing
+the SQLite handle once, including concurrent or repeated shutdown calls.
+It replaces the initial example's memory-session fallback.
 
-The **project/task database still uses SQLite**. Only the selected-project
-preference uses memory sessions:
+The API mounts the middleware immediately. Store operations wait for initialization
+internally; there is no consumer readiness delay, manual session-table migration,
+private schema access or local package override. The constructor callback is not
+a database-readiness signal.
+
+Project/task data and sessions use separate SQLite files. By default the session
+file is `sessions.sqlite` beside `DATABASE_FILE`. Set `SESSION_DATABASE_FILE`
+in the API environment to select another file. Its path is resolved relative to
+the API example directory, just like `DATABASE_FILE`.
 
 | Action | Project/task data | Selected-project preference |
 |---|---|---|
 | Reload in the same browser | Kept | Kept with the cookie |
 | Open an isolated browser context | Kept; this is a shared workspace | Separate session |
-| Forget project selection | Kept | Destroyed |
-| Restart the API process | Kept in SQLite | Reset |
+| Forget project selection | Kept | Session destroyed and cookie cleared |
+| Restart the API process | Kept in SQLite | Kept in SQLite with the same valid cookie and secret |
 
-Memory sessions are not shared across API processes. The example has no
-authentication, accounts or access-control system. The session preference is
-not a way of limiting access to project data.
+Keep `SESSION_SECRET` stable across restarts. Changing it invalidates existing
+cookies. Sessions expire after one day by default; session data is read through
+the store, rather than exposed directly to the client.
 
-## When persistent SQLite sessions are added
+On shutdown the HTTP server stops first, then the public store `shutdown()`
+finishes, and finally the project ORM disconnects. Tests check immediate first
+store operations, concurrent/repeated shutdown and immediate shutdown after
+construction. Three separate API processes verify session persistence and that
+logout remains effective after another restart.
 
-First update `connect-caminte` and the lockfile to a published release containing
-the lifecycle fix. Add a dedicated session database and configure the public
-store options. Verify first-request initialization, expiry, logout, persistence
-with the same cookie across separate application processes, and public
-shutdown. Update the process test: it currently asserts the intentional reset.
-Do not treat a local archive test as evidence of a published-package result.
+The example has no authentication, accounts or access-control system. A session
+preference does not limit access to project data. SQLite files must be available
+to the process using them; this example does not demonstrate distributed session
+storage or other adapters.
 
-Other session adapters require their own drivers, services and verification.
-They are not automatically tested by this SQLite/memory example.
+See the [published-release verification](verification-2026-12-17.md). The
+[initial verification](verification.md) records the superseded memory fallback.

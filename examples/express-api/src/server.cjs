@@ -6,7 +6,7 @@ async function main() {
   const server = application.app.listen(config.port, config.host);
   server.once('listening', () => {
     console.log(`Caminte API: http://${config.host}:${server.address().port}`);
-    console.log('Sessions use memory and reset when this process stops.');
+    console.log('Projects and session preferences are saved in SQLite.');
     if (process.send) process.send({ port: server.address().port });
   });
   server.once('error', async (error) => {
