@@ -1,0 +1,20 @@
+{
+  "name": "@caminte-examples/express-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "node --watch src/server.cjs",
+    "start": "node src/server.cjs",
+    "db:seed": "node scripts/seed.cjs",
+    "test": "node --test test/*.test.cjs"
+  },
+  "dependencies": {
+    "caminte": "1.0.1",
+    "connect-caminte": "1.0.0",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "express-session": "1.19.0",
+    "sqlite3": "6.0.1"
+  }
+}

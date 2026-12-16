@@ -1,0 +1,12 @@
+const path = require('node:path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env'), quiet: true });
+
+const root = path.resolve(__dirname, '..');
+
+module.exports = {
+  host: process.env.HOST || '127.0.0.1',
+  port: Number(process.env.PORT || 3001),
+  databaseFile: path.resolve(root, process.env.DATABASE_FILE || './data/projects.sqlite'),
+  sessionSecret: process.env.SESSION_SECRET,
+  clientDirectory: path.resolve(__dirname, '../../react-vite/dist'),
+};

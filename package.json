@@ -1,0 +1,33 @@
+{
+  "name": "caminte-examples",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Runnable applications and recipes for the CaminteJS ecosystem",
+  "license": "MIT",
+  "repository": "github:biggora/caminte-examples",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "examples/*"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup.cjs",
+    "db:seed": "npm run db:seed --workspace=@caminte-examples/express-api",
+    "dev": "concurrently --kill-others --names api,web \"npm run dev --workspace=@caminte-examples/express-api\" \"npm run dev --workspace=@caminte-examples/react-vite\"",
+    "build": "npm run build --workspace=@caminte-examples/react-vite",
+    "start": "npm run start --workspace=@caminte-examples/express-api",
+    "check": "eslint . && npm run check --workspace=@caminte-examples/react-vite",
+    "test": "npm run test --workspace=@caminte-examples/express-api",
+    "test:ui": "npm run build && playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "concurrently": "10.1.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "typescript-eslint": "8.76.0"
+  }
+}

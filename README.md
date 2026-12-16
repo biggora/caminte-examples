@@ -1,0 +1,125 @@
+# CaminteJS examples
+
+Small, runnable applications for the [CaminteJS](https://github.com/biggora/caminte)
+ecosystem. Start with a project notebook: create projects, add tasks, mark them
+done, and keep your data between restarts.
+
+![The project notebook](docs/images/notebook-desktop.png)
+
+## Start here
+
+Use **Node.js 24** (see [.nvmrc](.nvmrc)), npm, and a working native `sqlite3`
+installation. You do not need a database server or a global Caminte CLI.
+
+```bash
+git clone https://github.com/biggora/caminte-examples.git
+cd caminte-examples
+npm ci
+npm run setup
+npm run db:seed
+npm run dev
+```
+
+Open **http://127.0.0.1:5173**. The API listens on http://127.0.0.1:3001.
+Use `Ctrl+C` to stop development servers.
+
+`setup` creates `examples/express-api/.env` with a random session secret and
+keeps an existing file unchanged. Seeding adds three projects and sixteen
+tasks only when there are no projects; it never resets an existing notebook.
+
+Projects and tasks are saved in `examples/express-api/data/projects.sqlite`.
+**Session preferences use memory:** your selected project survives page reloads
+with the same cookie, but resets when the API restarts. The published
+`connect-caminte@1.0.0` has a fresh-database SQLite session initialization issue;
+this example uses its working memory adapter rather than an unpublished fix.
+See [session behavior and limitations](docs/sessions.md).
+
+## Examples and recipes
+
+| Entry | What it demonstrates |
+|---|---|
+| [Express API](examples/express-api/README.md) | Caminte models, relations, validation, SQLite, filtering, pagination and connect-caminte sessions |
+| [React + Vite](examples/react-vite/README.md) | A TypeScript client using the API, cookie preferences, loading and error states, desktop and mobile layouts |
+| [Existing Express project](docs/recipes/caminte-cli.md) | Generate models and routes with `caminte-cli`; initialize the schema and mount the routes |
+| [Generated REST application](docs/recipes/caminte-generator.md) | Create and run an Express application with `caminte-generator` and `cjs-rest` |
+
+The first release covers Express and React/Vite. **Next.js and Vue/Vite are
+planned additions**, not implemented or verified integrations in this repository.
+
+## How it fits together
+
+```text
+React + Vite  ── HTTP /api ──>  Express 5  ── Caminte ──> SQLite
+                                  │
+                            express-session
+                                  │
+                            connect-caminte
+                              (memory)
+```
+
+During development, Vite proxies `/api` to Express. In the production build,
+Express serves the compiled client and API from one origin. The browser never
+imports the ORM or database drivers.
+
+The two CLI packages are development tools. `caminte` scaffolds an existing
+project; `cjs-rest` creates an application. Both also expose the legacy `cjs`
+alias, so the recipes use the distinct commands and pinned package versions.
+The notebook's models were scaffolded with `caminte-generator@2.0.0` and extended
+with defaults and validation. Its server and client are written for this example;
+it is not an unmodified generator output.
+
+## Run the built application
+
+Stop `npm run dev`, then:
+
+```bash
+npm run build
+npm start
+```
+
+Open **http://127.0.0.1:3001**. This serves the production frontend build locally.
+`npm start` alone starts the API; build the client first to serve its interface.
+This example is a shared local workspace without authentication or per-user data.
+It is not a public multi-user service.
+
+## Checks
+
+```bash
+npm run check
+npm test
+npm run test:ui
+```
+
+Install the browser once with `npx playwright install chromium` before running
+`test:ui`. On Linux CI, use `npx playwright install --with-deps chromium`.
+
+- `check`: ESLint and TypeScript.
+- `test`: actual HTTP CRUD, validation, scoped deletion, filtering, pagination,
+  session cookies, SQLite persistence across OS processes, and graceful shutdown.
+- `test:ui`: builds the frontend, then checks browser CRUD, validation, sessions,
+  pagination and mobile navigation against a real API with temporary data.
+
+Tests do not use or delete your notebook database. The browser suite uses port
+3101 and refuses to reuse a server already running there. Screenshots and failure
+traces go into the ignored `test-results/` directory.
+
+All dependencies come from npm and the committed lockfile. No sibling checkout,
+`npm link`, or local core override is needed. See [CONTRIBUTING.md](CONTRIBUTING.md)
+and the [dated verification record](docs/verification.md) for scope and limitations.
+
+## Troubleshooting
+
+- **Cannot load `sqlite3`:** allow its install script if your npm configuration
+  blocks native addons, then run `npm rebuild sqlite3`. A source build needs the
+  platform's compiler tools; downloaded binaries must match your OS and runtime.
+- **Port in use:** stop the other server. Vite uses a strict port so the documented
+  URL does not silently change. If you change the API `PORT` in its `.env`, also
+  set `API_TARGET` when starting Vite; see the [client guide](examples/react-vite/README.md).
+- **Missing session secret:** run `npm run setup`; an existing `.env` is preserved,
+  so fill in its `SESSION_SECRET` if it is blank.
+- **Existing data:** seeding intentionally keeps it. Use a different `DATABASE_FILE`
+  in the API `.env` for a separate notebook.
+
+## License
+
+[MIT](LICENSE).
