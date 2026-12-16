@@ -16,10 +16,18 @@ is used by the notebook.
 | `npm run check` | ESLint and TypeScript pass |
 | `npm test` | 6 tests pass, no skipped tests |
 | `npm run test:ui` | Production build and 3 Chromium tests pass |
+| Independent clone | `git clone --no-hardlinks`, fresh `npm ci`, setup, seed, check, API and browser tests pass |
+| Vite development proxy | Browser project creation and session cookie survive reload through the real dev server |
 | Browser console | No errors in the checked desktop scenario |
 | Responsive layout | 390px mobile navigation/dialog and 1440px desktop verified; screenshots in `docs/images/` |
 | CLI recipe | Installed published CLI; generated model/routes; documented server snippet passed HTTP CRUD |
 | Generator recipe | Installed published generator; generated app and Task model; explicit DB preparation; HTTP CRUD passed |
+
+The independent clone had its own Git objects, node_modules, configuration and
+SQLite data. Repeating the seed kept existing projects intact. Its final
+`git status --short` was empty; dependency inspection resolved the same published
+core and store versions without an override. The clone's origin was a local
+source checkout, not a claim that the new repository had been pushed to GitHub.
 
 API tests verify that deleting one project preserves other projects' tasks,
 task URLs enforce parent ownership, invalid fields are rejected, and filtering
