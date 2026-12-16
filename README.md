@@ -1,5 +1,9 @@
 # CaminteJS examples
 
+[![GitHub Actions](https://github.com/biggora/caminte-examples/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/biggora/caminte-examples/actions/workflows/ci.yml)
+[![Node.js >=24](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Small, runnable applications for the [CaminteJS](https://github.com/biggora/caminte)
 ecosystem. Start with a project notebook: create projects, add tasks, mark them
 done, and keep your data between restarts.
