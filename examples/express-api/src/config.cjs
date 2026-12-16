@@ -11,5 +11,5 @@ module.exports = {
     ? path.resolve(root, process.env.SESSION_DATABASE_FILE)
     : undefined,
   sessionSecret: process.env.SESSION_SECRET,
-  clientDirectory: path.resolve(__dirname, '../../react-vite/dist'),
+  clientDirectory: path.resolve(root, process.env.CLIENT_DIRECTORY || '../react-vite/dist'),
 };

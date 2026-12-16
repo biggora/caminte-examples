@@ -18,6 +18,7 @@ npm test
 npx playwright install chromium
 npm run test:ui
 npm run test:next
+npm run test:vue
 ```
 
 The browser suite builds the client itself. It starts an isolated Express
@@ -28,7 +29,12 @@ and verify server shutdown without forcing successful processes to exit.
 For Next.js, run `npm run next:seed` and `npm run next:dev` instead of starting
 Express/Vite. `test:next` builds the Next application and runs real Next CLI
 processes on ports 3201/3202 with temporary SQLite databases. Tests never use
-the example's local data. `npm run check` covers both frontend workspaces.
+the example's local data. `npm run check` covers the frontend workspaces.
+
+For Vue, run root `setup` and `db:seed`, then `npm run vue:dev`. Its production
+build is served by `npm run vue:start`. `test:vue` verifies the actual Vue startup
+script on port 3103 and the Vite proxy on ephemeral ports, using temporary data.
+`npm run check` also runs vue-tsc and ESLint on Vue single-file components.
 
 Keep the example focused on how to use Caminte: prefer straightforward model,
 route and component code. Explain setup and lifecycle decisions in the example's

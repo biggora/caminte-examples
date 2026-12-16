@@ -40,12 +40,29 @@ See [session behavior and limitations](docs/sessions.md).
 |---|---|
 | [Express API](examples/express-api/README.md) | Caminte models, relations, validation, SQLite, filtering, pagination and connect-caminte sessions |
 | [React + Vite](examples/react-vite/README.md) | A TypeScript client using the API, cookie preferences, loading and error states, desktop and mobile layouts |
+| [Vue + Vite](examples/vue-vite/README.md) | Composition API, typed HTTP calls, CRUD forms, request cancellation and SQLite session preferences through Express |
 | [Next.js](examples/nextjs/README.md) | An independent App Router notebook using Caminte in Server Components and Server Actions, with its own SQLite database |
 | [Existing Express project](docs/recipes/caminte-cli.md) | Generate models and routes with `caminte-cli`; initialize the schema and mount the routes |
 | [Generated REST application](docs/recipes/caminte-generator.md) | Create and run an Express application with `caminte-generator` and `cjs-rest` |
 
-Express/React-Vite and Next.js are runnable examples. **Vue/Vite is a planned
-addition**, not an implemented or verified integration in this repository.
+React/Vite and Vue/Vite use the Express API. Next.js is a separate application
+that accesses Caminte in its server components and actions.
+
+## Run the Vue.js + Vite example
+
+After the root `npm ci`:
+
+```bash
+npm run setup
+npm run db:seed
+npm run vue:dev
+```
+
+Open **http://127.0.0.1:5174**. This command starts the Vue client and Express
+API together. Stop another API development command first if it already uses
+port 3001. Vue and React use the same project/task and session databases.
+For production, stop development, run `npm run vue:build`, then `npm run vue:start`
+and open http://127.0.0.1:3001. See the [Vue walkthrough](examples/vue-vite/README.md).
 
 ## Run the Next.js example
 
@@ -65,7 +82,7 @@ followed by `npm run next:start`. See its [walkthrough](examples/nextjs/README.m
 ## How it fits together
 
 ```text
-React + Vite  ── HTTP /api ──>  Express 5  ── Caminte ──> SQLite
+React or Vue + Vite ── HTTP /api ──> Express 5 ── Caminte ──> SQLite
                                   │
                             express-session
                                   │
@@ -105,6 +122,7 @@ npm run check
 npm test
 npm run test:ui
 npm run test:next
+npm run test:vue
 ```
 
 Install the browser once with `npx playwright install chromium` before running
@@ -117,9 +135,12 @@ Install the browser once with `npx playwright install chromium` before running
   pagination and mobile navigation against a real API with temporary data.
 - `test:next`: builds Next.js, then exercises Server Actions, server-rendered
   reads, validation, scoped task writes, persistence across restart and mobile layout.
+- `test:vue`: builds Vue, checks production CRUD, sessions, error rollback,
+  obsolete-request cancellation and mobile dialogs, then exercises the Vite proxy.
 
 Tests do not use or delete your notebook database. The browser suite uses port
-3101; the Next suite uses ports 3201 and 3202. Tests start their own servers.
+3101; the Next suite uses ports 3201 and 3202; the Vue suite uses port 3103 and
+ephemeral ports for its development proxy. Tests start their own servers.
 Screenshots and failure
 traces go into the ignored `test-results/` directory.
 

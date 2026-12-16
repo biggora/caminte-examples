@@ -24,7 +24,11 @@
     "next:seed": "npm run db:seed --workspace=@caminte-examples/nextjs",
     "next:build": "npm run build --workspace=@caminte-examples/nextjs",
     "next:start": "npm run start --workspace=@caminte-examples/nextjs",
-    "test:next": "npm run next:build && playwright test --config playwright.next.config.mjs"
+    "test:next": "npm run next:build && playwright test --config playwright.next.config.mjs",
+    "vue:dev": "concurrently --kill-others --names api,vue \"npm run dev --workspace=@caminte-examples/express-api\" \"npm run dev --workspace=@caminte-examples/vue-vite\"",
+    "vue:build": "npm run build --workspace=@caminte-examples/vue-vite",
+    "vue:start": "node scripts/start-vue.cjs",
+    "test:vue": "npm run vue:build && playwright test --config playwright.vue.config.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -32,7 +36,9 @@
     "concurrently": "10.1.0",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-vue": "10.13.0",
     "globals": "17.15.0",
-    "typescript-eslint": "8.76.0"
+    "typescript-eslint": "8.76.0",
+    "vue-eslint-parser": "10.5.1"
   }
 }
